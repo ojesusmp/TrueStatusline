@@ -2,6 +2,12 @@
 
 All notable changes to pulso are documented in this file. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] — 2026-07-08
+
+### Fixed
+
+- **OMC HUD delegation now honors `enabledPlugins`.** `findHudPath()` decided the oh-my-claudecode HUD was active by probing for its cache directory on disk. Disabling the plugin in `settings.json` does not remove that cache, so on a machine where the user had explicitly turned OMC off, pulso still spawned the HUD *and* suppressed the fields it de-duplicates against it — model name, `ctx%`, 5h/7d rate limits, and session duration all silently vanished from pulso's own lines. `findHudPath()` now returns `null` unless `oh-my-claudecode` is truthy in `enabledPlugins`, so disk residue alone can no longer resurrect a disabled HUD. Surfaced when installing on the `my-server` host, whose OMC cache (`4.13.4`) outlived its `enabledPlugins: false` flag.
+
 ## [1.5.0] — 2026-07-03
 
 ### Added

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PERMANENT - pulso
-// pulso v1.5.0
+// pulso v1.5.1
 /**
  * pulso — Claude Code statusline.
  * Author: Orlando Molina <https://github.com/ojesusmp>
@@ -12,7 +12,7 @@
  *   3. session line: [5h:NN% (in Xh)  7d:NN% (in Xd)]  $cost  +adds/-dels  [duration]
  *   4. mem line:     biggest single node/claude process + totals (Windows tasklist;
  *                    silently absent on platforms without tasklist)
- *   5. OMC HUD line (if oh-my-claudecode plugin is installed; otherwise omitted)
+ *   5. OMC HUD line (if oh-my-claudecode is enabled in settings.json; else omitted)
  *   6. skills line:  full plugin list, soft-wrapped to terminal width, with
  *                    bold cyan highlight on the most-recently-active skill plus a
  *                    [active: <name>] tail.
@@ -402,6 +402,11 @@ function printSessionLine(stdin, hudShown) {
 }
 
 function findHudPath() {
+  // A cached plugin directory on disk does not mean the plugin is active: an
+  // OMC install that the user disabled in settings.json leaves its cache behind.
+  // Gate on the enabledPlugins flag, or a disabled HUD renders anyway and pulso
+  // wrongly suppresses the fields it dedups against.
+  if (!readEnabledPlugins().includes("oh-my-claudecode")) return null;
   const home = homedir();
   if (process.env.OMC_DEV === "1") {
     const devPaths = [
